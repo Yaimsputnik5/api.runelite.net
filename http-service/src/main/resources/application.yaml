@@ -1,14 +1,16 @@
 datasource:
   runelite:
-    jndiName: java:comp/env/jdbc/runelite
+    driverClassName: org.mariadb.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mariadb://localhost:3306/runelite
+    username: runelite
+    password: runelite
   runelite-cache:
-    jndiName: java:comp/env/jdbc/runelite-cache3
-
-# By default Spring tries to register the datasource as an MXBean,
-# so if multiple apis are deployed on one web container with
-# shared datasource it tries to register it multiples times and
-# fails when starting the 2nd api
-spring.jmx.enabled: false
+    driverClassName: org.mariadb.jdbc.Driver
+    type: com.zaxxer.hikari.HikariDataSource
+    url: jdbc:mariadb://localhost:3306/cache3
+    username: runelite
+    password: runelite
 
 management:
   endpoints:

@@ -49,16 +49,13 @@ import org.slf4j.impl.StaticLoggerBinder;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.SpringApplication;
-import org.springframework.boot.actuate.autoconfigure.metrics.jdbc.DataSourcePoolMetricsAutoConfiguration;
 import org.springframework.boot.actuate.autoconfigure.metrics.mongo.MongoMetricsAutoConfiguration;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
-import org.springframework.boot.autoconfigure.jdbc.DataSourceAutoConfiguration;
 import org.springframework.boot.autoconfigure.jdbc.DataSourceProperties;
 import org.springframework.boot.builder.SpringApplicationBuilder;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.web.servlet.support.SpringBootServletInitializer;
 import org.springframework.context.annotation.Bean;
-import org.springframework.jdbc.datasource.lookup.JndiDataSourceLookup;
 import org.springframework.jndi.JndiTemplate;
 import org.springframework.scheduling.annotation.EnableScheduling;
 import org.sql2o.Sql2o;
@@ -66,10 +63,6 @@ import org.sql2o.converters.Converter;
 import org.sql2o.quirks.NoQuirks;
 
 @SpringBootApplication(exclude = {
-	DataSourceAutoConfiguration.class,
-	// hikaricp and its micrometer classes are on the main tomcat classloader,
-	// causing a linkerror
-	DataSourcePoolMetricsAutoConfiguration.class,
 	// our mongodb driver version is too old for what spring expects
 	MongoMetricsAutoConfiguration.class
 })
@@ -127,13 +120,13 @@ public class SpringBootWebApplication extends SpringBootServletInitializer
 		return new DataSourceProperties();
 	}
 
-	@Bean(value = "runelite", destroyMethod = "")
+	@Bean(value = "runelite")
 	public DataSource runeliteDataSource(@Qualifier("dataSourceRuneLite") DataSourceProperties dataSourceProperties)
 	{
 		return getDataSource(dataSourceProperties);
 	}
 
-	@Bean(value = "runelite-cache", destroyMethod = "")
+	@Bean(value = "runelite-cache")
 	public DataSource runeliteCache2DataSource(@Qualifier("dataSourceRuneLiteCache") DataSourceProperties dataSourceProperties)
 	{
 		return getDataSource(dataSourceProperties);
@@ -173,9 +166,7 @@ public class SpringBootWebApplication extends SpringBootServletInitializer
 	{
 		if (!Strings.isNullOrEmpty(dataSourceProperties.getJndiName()))
 		{
-			// Use JNDI provided datasource, which is already configured with pooling
-			JndiDataSourceLookup dataSourceLookup = new JndiDataSourceLookup();
-			return dataSourceLookup.getDataSource(dataSourceProperties.getJndiName());
+			throw new UnsupportedOperationException("JNDI not supported");
 		}
 		else
 		{
